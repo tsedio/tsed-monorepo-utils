@@ -10,6 +10,7 @@ export function commitChanges(context) {
     origin,
     productionBranch,
     developBranch,
+    branchName,
     env: {CI, CI_NAME, CI_SKIP, BUILD_NUMBER},
     version
   } = context;
@@ -40,8 +41,11 @@ export function commitChanges(context) {
   // semantic-release creates and pushes the release tag after its prepare phase.
   // Push the generated release commit first so a publishing failure cannot leave
   // a remote tag ahead of the reference branch.
-  const ref = `HEAD:refs/heads/${productionBranch}`;
-  logger.info(`Push release commit to ${productionBranch}`);
+  // The commit goes to the branch being released (alpha, beta, rc, a maintenance branch...),
+  // never to the production branch when releasing another branch.
+  const releaseBranch = branchName || productionBranch;
+  const ref = `HEAD:refs/heads/${releaseBranch}`;
+  logger.info(`Push release commit to ${releaseBranch}`);
   logger.info(`git push --quiet ${origin} ${ref}`);
   git.push("--quiet", origin, ref).sync();
 }

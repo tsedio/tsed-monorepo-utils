@@ -54,7 +54,7 @@ export async function prepare(pluginConfig, context) {
   await monoRepo.newVersion({version});
   await monoRepo.build("workspace");
   await monoRepo.manager.refreshInstall();
-  await monoRepo.commitChanges({version});
+  await monoRepo.commitChanges({version, branchName: context.branch?.name || monoRepo.branchName});
 }
 
 export async function publish(pluginConfig) {
