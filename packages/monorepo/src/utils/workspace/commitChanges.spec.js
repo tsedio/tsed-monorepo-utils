@@ -53,4 +53,19 @@ describe("commitChanges", () => {
     expect(git.commit).toHaveBeenCalledWith("-m", "CI build: 42 v1.2.3 [skip ci]");
     expect(git.push).toHaveBeenCalledWith("--quiet", "origin", "HEAD:refs/heads/main");
   });
+
+  it("pushes the release commit to the released branch, not to the production branch", () => {
+    const c = ctx({branchName: "alpha"});
+    commitChanges(c);
+
+    expect(git.push).toHaveBeenCalledWith("--quiet", "origin", "HEAD:refs/heads/alpha");
+    expect(git.push).not.toHaveBeenCalledWith("--quiet", "origin", "HEAD:refs/heads/main");
+  });
+
+  it("pushes the release commit to the production branch when releasing it", () => {
+    const c = ctx({branchName: "main"});
+    commitChanges(c);
+
+    expect(git.push).toHaveBeenCalledWith("--quiet", "origin", "HEAD:refs/heads/main");
+  });
 });
